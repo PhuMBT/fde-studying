@@ -1,6 +1,6 @@
 # Thiết kế: Hệ thống tưới tự động cho chậu cây ban công
 
-**Đã chốt (2026-12-18):** 4 chậu cây lớn (chi tiết ở mục 1b). **⚠️ Cần chốt lại nguồn nước:** bình 5 lít không đủ cho 4 chậu cỡ này, xem mục 1c. **Giả định (sửa lại nếu khác):** có ổ điện và Wi-Fi ở ban công, ban công có mái che một phần. Linh kiện mua trên Shopee.
+**Đã chốt (2026-12-18):** 4 chậu cây lớn (chi tiết ở mục 1b). **⚠️ Cần chốt lại nguồn nước:** bình 5 lít không đủ cho 4 chậu cỡ này, xem mục 1c. **Đã biết:** cả 4 chậu có nắng 6:00–12:00, bị mưa hắt tới, có lỗ thoát nước và đĩa hứng (mục 1d). **Giả định (sửa lại nếu khác):** có ổ điện và Wi-Fi ở ban công. Linh kiện mua trên Shopee.
 
 ---
 
@@ -44,6 +44,14 @@ Các con số dưới đây là **ước lượng khởi điểm** (lượng nư
 | Phủ gốc (vỏ thông, rơm, xơ dừa) | Kéo dài thêm 20–30% | ~50k | Nên làm thêm, kết hợp được với mọi phương án |
 
 **Khuyến nghị: thùng 25–30L kết hợp phủ gốc.** Vẫn đo lượng nước bằng cân, vẫn cảnh báo châm nước, vẫn chống chạy khô như thiết kế cũ.
+
+## 1d. Nắng, mưa, đĩa hứng: hệ quả cho thiết kế
+
+| Thông tin | Hệ quả |
+|---|---|
+| **Nắng 6:00–12:00** (khoảng 6 tiếng nắng sáng) | Hợp với cả 3 loại cây: hồng cần ít nhất 6 tiếng nắng, dành dành thích nắng sáng. Đất mất nước nhiều nhất trong buổi sáng, nên **khung tưới chính là 6:00–8:00**: tưới ngay đầu giờ nắng để cây có nước dùng cả buổi. Khung chiều 17:00–19:00 để bù khi trời nóng |
+| **Bị mưa hắt tới** | Rule `RAIN_FORECAST` giờ áp dụng cho cả 4 chậu. Hộp điện phải đạt **IP65**, mạch của cảm biến phải phủ keo chống ẩm. **Thùng nước phải có nắp** để nước mưa không làm sai số đo của cân, và để không thành chỗ muỗi đẻ trứng |
+| **Có lỗ thoát và đĩa hứng** | Tưới dư hoặc mưa to thì nước đọng trong đĩa. Đĩa đọng nước lâu vừa thành **ổ muỗi**, vừa làm **dành dành dễ thối rễ**. Nên lót sỏi hoặc kê chân cho đáy chậu cao hơn mặt nước trong đĩa. Liều tưới nên vừa đủ để hạn chế nước dư (bộ giả lập có đo cột `drained_ml`) |
 
 Dù chọn phương án nào, hệ thống vẫn **bắt buộc** phải đo được lượng nước còn lại, cảnh báo khi cần châm thêm, và không bao giờ cho bơm chạy khô.
 

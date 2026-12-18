@@ -10,10 +10,10 @@ Ngày: ____ · Khách hàng: chính anh (và người cùng nhà)
 
 | Chậu | Loại cây | Kích thước chậu (D × R × C, cm) | Nắng chiếu (giờ nào đến giờ nào) | Bị mưa hắt tới? | Có lỗ thoát nước, đĩa hứng? |
 |---|---|---|---|---|---|
-| 1 | Sử quân tử | 30 × 30 × 60 | | | |
-| 2 | Hoa hồng | 40 × 40 × 40 | | | |
-| 3 | Dành dành | 30 × 30 × 30 | | | |
-| 4 | *Trống, sẽ trồng hoa hồng* | 30 × 30 × 30 | | | |
+| 1 | Sử quân tử | 30 × 30 × 60 | 6:00–12:00 | Có | Có lỗ thoát, có đĩa hứng |
+| 2 | Hoa hồng | 40 × 40 × 40 | 6:00–12:00 | Có | Có lỗ thoát, có đĩa hứng |
+| 3 | Dành dành | 30 × 30 × 30 | 6:00–12:00 | Có | Có lỗ thoát, có đĩa hứng |
+| 4 | *Trống, sẽ trồng hoa hồng* | 30 × 30 × 30 | 6:00–12:00 | Có | Có lỗ thoát, có đĩa hứng |
 
 > Ghi nhận 2026-12-18: 3 chậu đang trồng cần khoảng 2–3,3 lít/ngày, nên bình 5 lít chỉ đủ 1,5–2 ngày. Cần chốt lại nguồn nước (xem DESIGN.md, mục 1c).
 

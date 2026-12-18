@@ -40,7 +40,6 @@ TANK_CAPACITY_ML = 5000.0      # mặc định là bình 5L hiện tại; đổi
 PUMP_MIN_INTAKE_ML = 100.0  # dưới mức này bơm hút không khí
 FLOAT_LOW_ML = 250.0        # phao báo cạn khi bình còn dưới mức này
 PUMP_MAX_SECONDS = 30.0     # chốt an toàn: mỗi lần bơm tối đa 30 giây
-RAIN_ML = 120.0             # lượng nước mưa hắt vào chậu mỗi trận
 
 
 @dataclass
@@ -55,6 +54,7 @@ class PotPhysics:
     pump_flow_ml_per_s: float        # lưu lượng THẬT của bơm
     sensor_noise_pct: float = 2.0
     planted: bool = True             # False: chậu trống, tắt kênh
+    rain_catch_ml: float = 0.0       # lượng nước mưa hắt vào chậu mỗi trận (≈ 10mm mưa × mặt chậu × 50%)
 
     @property
     def moisture_pct(self) -> float:
@@ -73,17 +73,17 @@ def default_balcony() -> List[PotPhysics]:
 
     Lượng nước đất giữ được ≈ 18% thể tích đất. base_loss được chọn sao cho mỗi ngày nắng chậu mất khoảng:
     sử quân tử ~1,1 L, hồng 40cm ~1,0 L, dành dành ~0,5 L, hồng 30cm ~0,4 L.
-    Giờ nắng và việc có bị mưa hắt hay không vẫn là đoán; anh sửa lại sau khi điền docs/discovery.md.
+    Theo docs/discovery.md: cả 4 chậu nắng 6:00–12:00 và bị mưa hắt tới.
     """
     return [
-        PotPhysics(PotConfig(1, "sử quân tử", moisture_low=35, dose_ml=500, daily_max_ml=1500, flow_ml_per_s=20.0),
-                   soil_capacity_ml=9700, water_ml=6500, base_loss_ml_per_h=46.0, sun_hours=(7, 12), pump_flow_ml_per_s=17.5),
-        PotPhysics(PotConfig(2, "hoa hồng", moisture_low=40, dose_ml=600, daily_max_ml=1500, flow_ml_per_s=20.0),
-                   soil_capacity_ml=11500, water_ml=7500, base_loss_ml_per_h=42.0, sun_hours=(7, 12), pump_flow_ml_per_s=23.0),
-        PotPhysics(PotConfig(3, "dành dành", moisture_low=45, dose_ml=300, daily_max_ml=900, flow_ml_per_s=20.0),
-                   soil_capacity_ml=4900, water_ml=3300, base_loss_ml_per_h=21.0, sun_hours=(8, 11), pump_flow_ml_per_s=20.5),
-        PotPhysics(PotConfig(4, "hồng (chưa trồng)", moisture_low=40, dose_ml=300, daily_max_ml=600, flow_ml_per_s=20.0),
-                   soil_capacity_ml=4900, water_ml=3000, base_loss_ml_per_h=17.0, sun_hours=(7, 12), pump_flow_ml_per_s=18.5,
+        PotPhysics(PotConfig(1, "sử quân tử", moisture_low=35, dose_ml=500, daily_max_ml=1500, flow_ml_per_s=20.0, rain_exposed=True),
+                   soil_capacity_ml=9700, water_ml=6500, base_loss_ml_per_h=46.0, sun_hours=(6, 12), pump_flow_ml_per_s=17.5, rain_catch_ml=450),
+        PotPhysics(PotConfig(2, "hoa hồng", moisture_low=40, dose_ml=600, daily_max_ml=1500, flow_ml_per_s=20.0, rain_exposed=True),
+                   soil_capacity_ml=11500, water_ml=7500, base_loss_ml_per_h=42.0, sun_hours=(6, 12), pump_flow_ml_per_s=23.0, rain_catch_ml=800),
+        PotPhysics(PotConfig(3, "dành dành", moisture_low=45, dose_ml=300, daily_max_ml=900, flow_ml_per_s=20.0, rain_exposed=True),
+                   soil_capacity_ml=4900, water_ml=3300, base_loss_ml_per_h=21.0, sun_hours=(6, 12), pump_flow_ml_per_s=20.5, rain_catch_ml=450),
+        PotPhysics(PotConfig(4, "hồng (chưa trồng)", moisture_low=40, dose_ml=300, daily_max_ml=600, flow_ml_per_s=20.0, rain_exposed=True),
+                   soil_capacity_ml=4900, water_ml=3000, base_loss_ml_per_h=17.0, sun_hours=(6, 12), pump_flow_ml_per_s=18.5, rain_catch_ml=450,
                    planted=False),
     ]
 
@@ -175,7 +175,7 @@ def simulate(
             pot.water_ml = max(0.0, pot.water_ml - loss_ml_per_hour(pot, t, temp_c) * STEP.total_seconds() / 3600.0)
             drained = 0.0
             if raining_now and cfg.rain_exposed:
-                drained += pot.add_water(RAIN_ML)
+                drained += pot.add_water(pot.rain_catch_ml)
 
             # 2. Cảm biến đọc (có nhiễu)
             sensed = max(0.0, min(100.0, pot.moisture_pct + rng.gauss(0.0, pot.sensor_noise_pct)))
