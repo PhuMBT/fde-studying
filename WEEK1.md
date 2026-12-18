@@ -7,7 +7,7 @@
 | File | Trạng thái | Ghi chú |
 |---|---|---|
 | `src/watering/models.py` | ✅ Có sẵn | Các kiểu dữ liệu: cấu hình chậu, số đọc cảm biến, quyết định, reason code |
-| `src/watering/simulator.py` | ✅ Có sẵn | Giả lập 4 chậu, bình 5L, bơm lệch lưu lượng, thời tiết. **Đọc kỹ file này để học Python** |
+| `src/watering/simulator.py` | ✅ Có sẵn | Giả lập 4 chậu thật (sử quân tử, 2 hồng, dành dành), bình nước, bơm lệch lưu lượng, thời tiết. **Đọc kỹ file này để học Python** |
 | `src/watering/policies.py` | ✅ Có sẵn | Chính sách hẹn giờ (7:00 mỗi chậu một liều) để làm mốc so sánh |
 | `src/watering/calibration.py` | ✅ Có sẵn | Quy đổi giữa giá trị ADC thô và % độ ẩm |
 | `src/watering/engine.py` | ✍️ **Anh tự viết** | Đã có spec ngay trong file |

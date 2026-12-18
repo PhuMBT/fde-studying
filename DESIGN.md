@@ -1,6 +1,6 @@
 # Thiết kế: Hệ thống tưới tự động cho chậu cây ban công
 
-**Đã chốt (2026-12-18):** 4 chậu cây. **Giả định (sửa lại nếu khác):** nguồn nước là 1 bình 5 lít, có ổ điện và Wi-Fi ở ban công, ban công có mái che một phần. Linh kiện mua trên Shopee.
+**Đã chốt (2026-12-18):** 4 chậu cây lớn (chi tiết ở mục 1b). **⚠️ Cần chốt lại nguồn nước:** bình 5 lít không đủ cho 4 chậu cỡ này, xem mục 1c. **Giả định (sửa lại nếu khác):** có ổ điện và Wi-Fi ở ban công, ban công có mái che một phần. Linh kiện mua trên Shopee.
 
 ---
 
@@ -18,12 +18,34 @@ Trước khi mua linh kiện, anh tự trả lời các câu sau. Đây chính l
 | Chậu có lỗ thoát nước, có đĩa hứng không? | Tưới dư có làm tràn ra sàn, ảnh hưởng hàng xóm tầng dưới không |
 | Ổ điện cách chậu bao xa? | Chiều dài dây và ống, vị trí đặt hộp điện |
 
-### Bình 5 lít đủ dùng bao lâu?
+## 1b. Bốn chậu thật và cấu hình khởi điểm
 
-Giả sử 4 chậu cỡ vừa, mỗi chậu cần 150–250 ml/ngày (mùa nóng):
-- Tổng ≈ **0,6–1 lít/ngày → bình 5 lít dùng được khoảng 5–8 ngày**
+Các con số dưới đây là **ước lượng khởi điểm** (lượng nước mất qua bề mặt chậu × hệ số của từng loại cây, cho ngày nắng nóng). Chúng sẽ được hiệu chỉnh bằng số liệu đo thật từ Tuần 2.
 
-Vì bình nhỏ, hệ thống **bắt buộc** phải đo được lượng nước còn lại, cảnh báo khi cần châm thêm, và không bao giờ cho bơm chạy khô. Đây là yêu cầu cốt lõi, không phải tính năng phụ.
+| Chậu | Cây | Kích thước (cm) | Đất | Nước/ngày (ước tính) | Ngưỡng dưới | Liều | Tối đa/ngày | Đặc điểm cần lưu ý |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Sử quân tử | 30×30×60 | ~54 L | **0,8–1,5 L** | 35% | 500 ml | 1.500 ml | Dây leo nhiều lá nên uống nhiều nhất. Chậu sâu 60cm: cảm biến chỉ đo được lớp đất 8–10cm trên cùng |
+| 2 | Hoa hồng | 40×40×40 | ~64 L | **0,8–1,2 L** | 40% | 600 ml | 1.500 ml | Thích tưới sâu, ít lần; tránh làm ướt lá (dễ bị nấm), tưới sáng sớm |
+| 3 | Dành dành | 30×30×30 | ~27 L | **0,4–0,6 L** | 45% | 300 ml | 900 ml | Thích đất ẩm đều nhưng **rất sợ úng**; ưa đất hơi chua |
+| 4 | *(trống, sẽ trồng hoa hồng)* | 30×30×30 | ~27 L | 0,3–0,5 L | 40% | 300 ml | 600 ml | **Tắt kênh 4 cho đến khi trồng.** 2–3 tuần đầu sau khi trồng cần tưới thường xuyên hơn |
+
+## 1c. ⚠️ Phát hiện quan trọng: bình 5 lít không đủ
+
+- 3 chậu đang trồng: **khoảng 2–3,3 lít/ngày**. Khi trồng thêm chậu 4: **khoảng 2,3–3,8 lít/ngày**
+- → **Bình 5 lít chỉ dùng được 1,5–2 ngày.** Gần như ngày nào cũng phải châm, mất luôn ý nghĩa của tưới tự động
+
+Đây là tình huống FDE gặp thường xuyên: **yêu cầu ban đầu của khách hàng mâu thuẫn với số liệu thực tế**. Việc của FDE là đưa ra các phương án kèm đánh đổi để khách chọn:
+
+| Phương án | Bình cạn sau | Chi phí thêm | Ghi chú |
+|---|---|---|---|
+| Giữ bình 5L | 1,5–2 ngày | 0 | Hệ thống thành ra chỉ "tưới hộ khi quên", không đi vắng được |
+| ⭐ **Thùng nhựa 25–30L có nắp** | **7–10 ngày** | 80–150k | Đơn giản nhất. Phải đổi loadcell 5kg sang loại 50kg |
+| Nối vòi nước + van điện từ | Không giới hạn | 150–300k | Cần có vòi ở ban công. Van kẹt thì **ngập ban công**, nên bắt buộc thêm cảm biến rò rỉ và một van khóa tay |
+| Phủ gốc (vỏ thông, rơm, xơ dừa) | Kéo dài thêm 20–30% | ~50k | Nên làm thêm, kết hợp được với mọi phương án |
+
+**Khuyến nghị: thùng 25–30L kết hợp phủ gốc.** Vẫn đo lượng nước bằng cân, vẫn cảnh báo châm nước, vẫn chống chạy khô như thiết kế cũ.
+
+Dù chọn phương án nào, hệ thống vẫn **bắt buộc** phải đo được lượng nước còn lại, cảnh báo khi cần châm thêm, và không bao giờ cho bơm chạy khô.
 
 ---
 
@@ -36,7 +58,9 @@ Vì bình nhỏ, hệ thống **bắt buộc** phải đo được lượng nư�
 | C. 1 bơm + chia nhánh + béc nhỏ giọt | Rẻ nhất, đơn giản nhất | Chậu nào cũng tưới như nhau, không điều khiển riêng được |
 | D. Bơm nhu động (peristaltic) | Định lượng chính xác, tự mồi nước, không bị siphon | 150–250k/bơm, chạy chậm |
 
-**Khuyến nghị: phương án A** với 4 bơm chìm thả chung trong bình. Muốn chính xác hơn thì nâng cấp lên D sau.
+**Khuyến nghị: phương án A, nhưng dùng bơm 12V thay vì 5V.**
+
+Lý do đổi sang 12V là **cột áp** (độ cao bơm đẩy nước lên được). Chậu 1 cao 60cm, và bình phải đặt **thấp hơn** miệng chậu để tránh siphon, nên bơm phải đẩy nước lên ít nhất 70–80cm, cộng thêm ma sát trong ống. Bơm mini 5V chỉ đẩy được tối đa khoảng 40–100cm, và càng gần mức tối đa thì nước càng chảy yếu. Bơm chìm 12V loại không chổi than (brushless) đẩy được 2–3m, bền hơn, và mỗi lần tưới 300–600ml chỉ mất 15–30 giây.
 
 ---
 
@@ -48,19 +72,20 @@ Giá chỉ là ước lượng trên Shopee, anh kiểm tra lại khi đặt mua
 |---|---|---|---|---|
 | 1 | ESP32 DevKit V1 (chip USB CP2102 hoặc CH340) | 1 | 90–130k | Có Wi-Fi, lập trình bằng C++ (Arduino) |
 | 2 | Cảm biến độ ẩm đất **điện dung** v1.2 | 4 | 20–30k/cái | **Không mua loại điện trở (2 chân kim loại) vì bị ăn mòn sau vài tuần** |
-| 3 | Bơm chìm mini 3–5V | 4 | 15–30k/cái | Mua thêm 1–2 cái dự phòng |
+| 3 | **Bơm chìm 12V không chổi than, cột áp ≥ 2m** | 4 | 80–150k/cái | **Đã đổi từ 5V** (xem mục 2). Chậu 4 chưa trồng nên mua 3 cái trước cũng được |
 | 4 | Module MOSFET 4 kênh, **logic level** (ví dụ AO3400 hoặc D4184) | 1 | 40–60k | Tránh module IRF520 vì không mở hết ở mức 3,3V của ESP32. Có thể dùng relay 4 kênh 5V thay thế |
 | 5 | Diode 1N4007 hoặc 1N5819 | 5 | ~10k | Gắn ngược song song với mỗi bơm để chống xung điện |
-| 6 | **Loadcell 5kg + module HX711** | 1 | 40–60k | Cân bình nước → biết chính xác còn bao nhiêu ml và mỗi lần tưới ra bao nhiêu |
+| 6 | **Loadcell + module HX711**: *chờ chốt bình*. Bình 5L dùng loại 5kg; thùng 25–30L dùng bộ 4 loadcell 50kg (half-bridge) | 1 bộ | 40–80k | Cân bình nước → biết chính xác còn bao nhiêu ml và mỗi lần tưới ra bao nhiêu |
 | 7 | Phao báo mực nước (float switch) | 1 | ~20k | Lớp bảo vệ thứ hai chống chạy khô, độc lập với loadcell |
-| 8 | Ống silicon (đường kính trong khớp với đầu ra của bơm, thường 6–8mm) | 3–4m | 20–40k | Đo đầu ra của bơm trước khi mua ống |
-| 9 | Que cắm tưới nhỏ giọt cho chậu | 4 | 20–30k | Cố định đầu ống trong chậu |
-| 10 | Nguồn adapter 5V 3A + jack DC cái | 1 | 60–90k | 4 bơm × ~0,2–0,5A + ESP32. Chỉ bật 1 bơm mỗi lúc |
+| 8 | Ống mềm (đường kính trong khớp với đầu ra của bơm) + cút chữ T | 5–6m | 30–50k | Đo đầu ra của bơm trước khi mua ống |
+| 9 | Que cắm tưới nhỏ giọt | 6 | 30–40k | **Chậu 1 và chậu 2 mỗi chậu cắm 2 que** để nước thấm đều chậu lớn |
+| 10 | **Nguồn adapter 12V 3A** + jack DC cái | 1 | 70–100k | **Đã đổi từ 5V.** Chỉ bật 1 bơm mỗi lúc |
+| 10b | **Mạch hạ áp 12V → 5V** (LM2596 hoặc Mini-360) | 1 | 15–25k | **Mới thêm**, để cấp nguồn cho ESP32 từ adapter 12V |
 | 11 | Hộp điện chống nước IP65 + ốc siết cáp | 1 | 50–80k | Ban công có nắng và mưa |
 | 12 | Breadboard, dây dupont, cầu đấu (terminal), co nhiệt | 1 bộ | ~60k | |
 | 13 | *(Tùy chọn)* Cảm biến nhiệt độ/độ ẩm SHT31 hoặc DHT22 | 1 | 50–100k | Có thêm dữ liệu cho phân tích và cho LLM |
 
-**Tổng: khoảng 550–850k VNĐ.** Hàng ship thường mất 3–7 ngày, nên **đặt hàng ngay tối đầu tiên**.
+**Tổng: khoảng 800k–1,1 triệu VNĐ** (tăng so với bản trước vì bơm 12V, chưa tính thùng nước lớn). Hàng ship thường mất 3–7 ngày, nên **đặt hàng ngay tối đầu tiên**.
 
 ---
 
@@ -68,7 +93,7 @@ Giá chỉ là ước lượng trên Shopee, anh kiểm tra lại khi đặt mua
 
 ```
 ┌─────────────── BAN CÔNG ───────────────┐
-│ Bình 5L trên loadcell ── 4 bơm chìm ──►│ ống ─► 4 chậu (mỗi chậu 1 cảm biến ẩm)
+│ Thùng nước trên cân ── 4 bơm 12V ─────►│ ống ─► 4 chậu (mỗi chậu 1 cảm biến ẩm)
 │        │ phao                           │
 │   ┌────▼──────────── ESP32 ───────────┐ │
 │   │ Firmware C++:                     │ │
@@ -113,7 +138,7 @@ Mỗi 10 phút, với từng chậu:
   NẾU vừa tưới chậu này chưa quá 45 phút         → WAIT: SOAKING (nước cần thời gian thấm, cảm biến báo trễ)
   NẾU lượng tưới hôm nay ≥ mức tối đa của chậu   → SKIP: DAILY_MAX
   NẾU dự báo mưa và chậu bị mưa hắt tới          → SKIP: RAIN_FORECAST
-  NẾU độ_ẩm < ngưỡng_dưới của loại cây           → WATER: bơm một liều (ví dụ 80ml)
+  NẾU độ_ẩm < ngưỡng_dưới của loại cây           → WATER: bơm một liều theo cấu hình của chậu (300–600ml)
   NGƯỢC LẠI                                       → WAIT: MOISTURE_OK
 Sau mỗi lần bơm: lấy khối lượng bình trước trừ sau để ra số ml thực tế đã tưới.
   Bơm chạy mà bình không nhẹ đi → bơm hỏng, ống tắc hoặc tuột ống → khóa kênh đó và cảnh báo.
@@ -133,6 +158,7 @@ Sau mỗi lần bơm: lấy khối lượng bình trước trừ sau để ra s�
 
 - **Siphon:** nếu bình đặt cao hơn miệng ống ở chậu, nước sẽ tự chảy tiếp sau khi bơm tắt, có thể làm cạn cả bình. Cách khắc phục: **đặt bình thấp hơn chậu**, hoặc khoét một lỗ thông khí nhỏ trên ống ở đoạn cao nhất.
 - **ESP32 ADC:** cảm biến phải nối vào **ADC1** (GPIO 32–39). ADC2 không đọc được khi Wi-Fi đang bật.
+- **Chậu sâu (chậu 1 cao 60cm):** cảm biến chỉ đo được lớp đất trên cùng. Lớp mặt khô trong khi đáy chậu còn ướt là chuyện bình thường. Cắm cảm biến cách gốc khoảng 1/3 bán kính chậu, cắm hết chiều dài que đo, và đặt **cách xa que tưới** để không đọc nhầm chỗ vừa được tưới ướt. Sau này có thể thêm cảm biến thứ hai cho chậu 1.
 - **Hiệu chỉnh cảm biến:** từng cảm biến có giá trị khô và ướt khác nhau. Đo giá trị ngoài không khí (khô) và khi nhúng trong cốc nước (ướt), rồi lưu theo từng chậu.
 - **Hiệu chỉnh bơm:** đo số ml/giây của từng bơm bằng cốc đong hoặc bằng loadcell. Các bơm thường lệch nhau 20–30%.
 - **Đất nối chung (GND):** GND của nguồn 5V, ESP32 và module MOSFET phải nối chung với nhau.

@@ -2,7 +2,7 @@
 
 from watering.models import Action, Decision, Reason
 from watering.policies import timer_policy
-from watering.simulator import PUMP_MAX_SECONDS, TANK_CAPACITY_ML, simulate, summarize
+from watering.simulator import PUMP_MAX_SECONDS, TANK_CAPACITY_ML, default_balcony, simulate, summarize
 
 
 def greedy_policy(now, reading, config, history, tank, forecast):
@@ -16,13 +16,19 @@ def test_cung_seed_thi_ket_qua_giong_het():
     assert summarize(a) == summarize(b)
 
 
-def test_so_dong_dung_bang_so_buoc_nhan_so_chau():
+def test_so_dong_dung_bang_so_buoc_nhan_so_chau_da_trong():
+    planted = sum(1 for p in default_balcony() if p.planted)
     result = simulate(timer_policy, days=2)
-    assert len(result.rows) == 2 * 24 * 6 * 4
+    assert len(result.rows) == 2 * 24 * 6 * planted
+
+
+def test_chau_trong_khong_duoc_tuoi():
+    result = simulate(greedy_policy, days=1)
+    assert all(row["pot_id"] != 4 for row in result.rows)
 
 
 def test_do_am_va_binh_nuoc_luon_hop_le():
-    result = simulate(greedy_policy, days=3)
+    result = simulate(greedy_policy, days=3, tank_capacity_ml=TANK_CAPACITY_ML)
     for row in result.rows:
         assert 0.0 <= row["true_moisture_pct"] <= 100.0
         assert 0.0 <= row["sensor_moisture_pct"] <= 100.0
@@ -31,7 +37,7 @@ def test_do_am_va_binh_nuoc_luon_hop_le():
 
 def test_moi_lan_bom_khong_qua_30_giay():
     result = simulate(greedy_policy, days=1)
-    max_flow = 3.1  # bơm chảy mạnh nhất trong default_balcony()
+    max_flow = max(p.pump_flow_ml_per_s for p in default_balcony())
     for row in result.rows:
         assert row["delivered_ml"] <= PUMP_MAX_SECONDS * max_flow + 0.1
 
