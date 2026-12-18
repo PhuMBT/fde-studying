@@ -1,6 +1,47 @@
 # Thiết kế: Hệ thống tưới tự động cho chậu cây ban công
 
-**Đã chốt (2026-12-18):** 4 chậu cây lớn (chi tiết ở mục 1b). **⚠️ Cần chốt lại nguồn nước:** bình 5 lít không đủ cho 4 chậu cỡ này, xem mục 1c. **Đã biết:** cả 4 chậu có nắng 6:00–12:00, bị mưa hắt tới, có lỗ thoát nước và đĩa hứng (mục 1d). **Giả định (sửa lại nếu khác):** có ổ điện và Wi-Fi ở ban công. Linh kiện mua trên Shopee.
+**Đã chốt (2026-12-18):** 4 chậu cây lớn (chi tiết ở mục 1b). **Nguồn nước:** bình 5 lít không đủ (mục 1c); đi vắng 10 ngày thì **bắt buộc thùng 30L** (mục 0). **Đã biết:** cả 4 chậu có nắng 6:00–12:00, bị mưa hắt tới, có lỗ thoát nước và đĩa hứng (mục 1d). **Ban công không có ổ điện** và **chỉ cần tưới tự động khi đi vắng dịp lễ, Tết** (mục 0). **Chưa biết:** sóng Wi-Fi ở ban công. Linh kiện mua trên Shopee.
+
+---
+
+## 0. ⚠️ Yêu cầu thay đổi (2026-12-18): chỉ tưới khi vắng nhà, ban công không có điện
+
+### Yêu cầu mới thực chất là gì
+- Hệ thống **không chạy quanh năm**: mỗi năm chỉ dùng vài lần (Tết, 30/4–1/5, 2/9), mỗi lần **3–10 ngày, không ai châm nước**
+- **Hạn chót thật: Tết Đinh Mùi, khoảng đầu tháng 2/2027**, tức khoảng 7 tuần nữa. Hệ thống phải lắp xong và chạy thử **ít nhất 1 tuần trước Tết**
+- Không có ổ điện, nên chỉ còn ba lựa chọn: **chạy pin**, **kéo dây điện từ trong nhà**, hoặc **không dùng điện**
+
+### Nước cho 10 ngày
+| Điều kiện dịp Tết | 3 chậu đang trồng | Khi đã trồng chậu 4 |
+|---|---|---|
+| Miền Bắc (mát, ẩm, ít nắng): khoảng 40–50% mức mùa nóng | ~10–15 L | ~12–18 L |
+| Miền Nam (mùa khô, nắng): gần bằng mức mùa nóng | ~20–33 L | ~23–38 L |
+
+→ **Thùng 30L là bắt buộc** với mọi phương án. Ở miền Nam thì nên phủ gốc để có dư.
+
+### Các phương án
+
+| | A. Tưới tự chảy + đầu tưới gốm (không cần điện) | B. ESP32 chạy pin, bơm 12V ⭐ *cho mục tiêu học* | C. Kéo dây điện từ trong nhà |
+|---|---|---|---|
+| Cách hoạt động | Thùng đặt **cao hơn** chậu. Mỗi chậu cắm 1–2 cọc gốm: đất khô thì cọc tự mở cho nước chảy, đất ẩm thì tự đóng | Như thiết kế hiện tại, nhưng nguồn là **ắc quy 12V 7–9Ah**; ESP32 ngủ sâu (deep sleep), 10–15 phút thức dậy một lần | Như thiết kế hiện tại, nguồn adapter |
+| Chi phí (không tính thùng) | ~200–400k | ~1–1,4 triệu (thêm ắc quy và bộ sạc) | ~800k–1,1 triệu + dây nối dài |
+| Độ tin cậy khi vắng 10 ngày | Cao: không có phần mềm, pin hay mạng nào có thể hỏng | Trung bình: cần chạy thử kỹ trước | Thấp: dây đi qua khe cửa, dính mưa; mất điện là hệ thống ngừng |
+| Theo dõi từ xa | Không có | Có (nếu ban công có Wi-Fi): độ ẩm, lượng nước còn, cảnh báo qua Telegram | Có |
+| Giá trị cho việc học FDE | Thấp | **Cao**: đủ firmware, dữ liệu, backend, AI, vận hành | Cao, nhưng không an toàn |
+
+**Nếu đây là khách hàng thật, FDE sẽ khuyên phương án A**: rẻ, chắc chắn và đúng nhu cầu (chỉ dùng vài lần mỗi năm). Khuyên khách giải pháp **đơn giản hơn** thứ mình định làm cũng là một câu chuyện phỏng vấn rất tốt.
+
+**Cho mục tiêu học, phương án B** giữ được toàn bộ lộ trình. Có thể **kết hợp A và B**: cọc gốm lo phần tưới (dự phòng an toàn), còn ESP32 chạy pin lo **theo dõi, cảnh báo** và tưới bù bằng bơm cho chậu nào vẫn khô. Như vậy phần mềm có hỏng thì cây vẫn sống.
+
+### Nếu chọn B: điện năng của ắc quy
+| Thành phần | Mỗi ngày (ước tính, tính ở 12V) |
+|---|---|
+| ESP32 ngủ sâu, gồm cả dòng tiêu hao của mạch hạ áp và mạch nạp USB (bo DevKit thường tốn 5–10mA) | ~0,15–0,25 Ah |
+| Thức dậy đo và gửi Wi-Fi, 96 lần/ngày × vài giây | ~0,01 Ah |
+| Bơm: khoảng 9 lần/ngày × 25 giây × 0,4A | ~0,03 Ah |
+| **Tổng** | **~0,2–0,3 Ah/ngày → 10 ngày ≈ 2–3 Ah** |
+
+Ắc quy axit-chì kín 12V 7Ah chỉ nên xả khoảng 50%, tức ~3,5Ah dùng được, **đủ cho 10 ngày nhưng sát**. Nên chọn loại 9Ah, hoặc dùng bo ESP32 tiết kiệm điện (ví dụ FireBeetle, ESP32-C3) để giảm dòng ngủ xuống dưới 1mA, khi đó ắc quy dùng được hàng tháng. Ắc quy axit-chì an toàn hơn pin lithium khi để ngoài ban công nắng nóng. Sạc đầy ở trong nhà trước mỗi chuyến đi.
 
 ---
 

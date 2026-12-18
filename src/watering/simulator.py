@@ -3,9 +3,11 @@
 Dùng để test chính sách tưới trước khi có phần cứng, và sau này để test backend.
 
 Chạy:
-    uv run python -m watering.simulator --policy timer --days 14
-    uv run python -m watering.simulator --policy engine --days 14   (sau khi viết xong engine.py)
-    uv run python -m watering.simulator --policy engine --tank-ml 25000   (thử thùng 25 lít)
+    uv run python -m watering.simulator --policy timer
+    uv run python -m watering.simulator --policy engine     (sau khi viết xong engine.py)
+    uv run python -m watering.simulator --policy engine --tank-ml 20000 --days 7   (thử thùng 20L, đi 7 ngày)
+
+Kịch bản mặc định là ĐI VẮNG DỊP TẾT: 10 ngày, thùng 30L, không ai châm nước.
 
 Mô hình (cố ý giữ đơn giản):
 - Mỗi chậu có lượng nước "thật" trong đất. Đất mất nước nhanh hơn khi trời nóng và khi có nắng chiếu,
@@ -14,7 +16,7 @@ Mô hình (cố ý giữ đơn giản):
 - Mỗi bơm có lưu lượng thật khác với giá trị cấu hình (20 ml/s), giống bơm thật lệch nhau 10–20%.
 - Tưới quá sức giữ nước của đất thì phần dư chảy ra đĩa hứng (drained_ml).
 - Bình còn dưới 100ml thì bơm hút toàn không khí (dry_run). Đây là chuyện phải tránh.
-- Có người châm đầy bình định kỳ lúc 20:00, mặc định mỗi 6 ngày một lần.
+- Có thể giả lập người châm đầy bình định kỳ lúc 20:00 (--refill-every N); mặc định không ai châm vì đang đi vắng.
 - Chậu chưa trồng cây (planted=False) thì bỏ qua: không đọc cảm biến, không tưới.
 """
 
@@ -36,7 +38,7 @@ from .models import Action, Decision, Forecast, PotConfig, PotHistory, Reading, 
 Policy = Callable[[datetime, Reading, PotConfig, PotHistory, TankState, Forecast], Decision]
 
 STEP = timedelta(minutes=10)
-TANK_CAPACITY_ML = 5000.0      # mặc định là bình 5L hiện tại; đổi bằng --tank-ml
+TANK_CAPACITY_ML = 30000.0     # thùng 30L cho 10 ngày vắng nhà; đổi bằng --tank-ml
 PUMP_MIN_INTAKE_ML = 100.0  # dưới mức này bơm hút không khí
 FLOAT_LOW_ML = 250.0        # phao báo cạn khi bình còn dưới mức này
 PUMP_MAX_SECONDS = 30.0     # chốt an toàn: mỗi lần bơm tối đa 30 giây
@@ -132,10 +134,10 @@ class SimResult:
 
 def simulate(
     policy: Policy,
-    days: int = 14,
+    days: int = 10,
     seed: int = 42,
     start: datetime = datetime(2027, 1, 4),
-    refill_every_days: int = 6,
+    refill_every_days: int = 0,
     pots: Optional[List[PotPhysics]] = None,
     tank_capacity_ml: float = TANK_CAPACITY_ML,
 ) -> SimResult:
@@ -260,10 +262,10 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     parser = argparse.ArgumentParser(description="Giả lập hệ thống tưới 4 chậu ban công")
     parser.add_argument("--policy", choices=sorted(POLICIES), default="timer")
-    parser.add_argument("--days", type=int, default=14)
+    parser.add_argument("--days", type=int, default=10)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--tank-ml", type=float, default=TANK_CAPACITY_ML, help="dung tích bình (ml), mặc định 5000")
-    parser.add_argument("--refill-every", type=int, default=6, help="châm đầy bình sau mỗi N ngày (0 = không châm)")
+    parser.add_argument("--tank-ml", type=float, default=TANK_CAPACITY_ML, help="dung tích thùng (ml), mặc định 30000")
+    parser.add_argument("--refill-every", type=int, default=0, help="châm đầy bình sau mỗi N ngày (0 = không châm)")
     parser.add_argument("--out", type=Path, default=None, help="file CSV đầu ra (mặc định data/sim_<policy>.csv)")
     args = parser.parse_args(argv)
 

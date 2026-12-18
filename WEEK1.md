@@ -48,7 +48,7 @@ Lần đầu chạy sẽ thấy **20 failed, 5 passed**. Như vậy là đúng.
 uv run python -m watering.simulator --policy timer
 ```
 
-Lệnh này in ra bảng tổng kết 14 ngày tưới hẹn giờ và lưu file `data/sim_timer.csv`.
+Lệnh này giả lập 10 ngày vắng nhà dịp Tết (thùng 30L, không ai châm nước), in bảng tổng kết và lưu file `data/sim_timer.csv`.
 
 Cài thêm cho VS Code: extension **Python** và **Jupyter** (của Microsoft). Từ Tuần 2 thêm **PlatformIO**.
 

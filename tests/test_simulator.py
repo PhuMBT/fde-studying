@@ -42,6 +42,6 @@ def test_moi_lan_bom_khong_qua_30_giay():
         assert row["delivered_ml"] <= PUMP_MAX_SECONDS * max_flow + 0.1
 
 
-def test_khong_ai_cham_binh_thi_bom_hen_gio_se_chay_kho():
-    result = simulate(timer_policy, days=20, refill_every_days=0)
+def test_binh_5_lit_khong_ai_cham_thi_bom_hen_gio_se_chay_kho():
+    result = simulate(timer_policy, days=10, refill_every_days=0, tank_capacity_ml=5000)
     assert any(row["dry_run"] for row in result.rows)
