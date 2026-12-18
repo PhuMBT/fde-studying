@@ -33,13 +33,13 @@ Ngày: ____ · Khách hàng: chính anh (và người cùng nhà)
 ## 5. Ràng buộc
 - Ngân sách linh kiện: **dưới 1 triệu VNĐ**
 - Thẩm mỹ: có cần giấu dây, giấu bình không?
-- Hàng xóm: nước tràn có chảy xuống tầng dưới không?
+- Hàng xóm: nước tràn có chảy xuống tầng dưới không? → **Không**, trừ khi lỗ thoát nước ban công bị tắc. Kể cả khi tắc, 20L nước chỉ làm sàn ban công ngập khoảng 2cm, không tràn ra ngoài
 
 ## 6. Rủi ro và giả định
 | Rủi ro / giả định | Khả năng xảy ra | Ảnh hưởng | Cách giảm thiểu |
 |---|---|---|---|
 | Bơm chạy khô | | | Loadcell + phao + chốt 30 giây |
-| Nước tràn ra sàn | | | |
+| Nước tràn ra sàn | Thấp | Thấp: tối đa 20L, sàn ngập khoảng 2cm nếu lỗ thoát bị tắc | Nguồn nước có giới hạn (4 bình 5L); kiểm tra lỗ thoát nước ban công trước khi đi |
 | Mất Wi-Fi | | | Engine chạy ngay trên ESP32 |
 | | | | |
 

@@ -13,6 +13,7 @@
 | Cảnh báo | **Telegram** | ESP32 gửi thẳng lên Telegram, không bắt buộc phải có server riêng |
 | Ngân sách linh kiện | **Dưới 1 triệu VNĐ** | Bỏ loadcell, dùng bơm màng 12V giá rẻ (mục 4) |
 | Nắng, mưa, thoát nước | Nắng 6:00–12:00, bị mưa hắt, có lỗ thoát và đĩa hứng | Hộp điện IP65, bình phải có nắp, tưới sáng sớm |
+| Rủi ro nước tràn | Không chảy xuống tầng dưới. Nếu lỗ thoát ban công bị tắc thì 20L chỉ ngập sàn khoảng 2cm | **Rủi ro được giới hạn sẵn:** nguồn nước chỉ có 20L, nên kể cả bơm bị kẹt chạy mãi thì thiệt hại tối đa cũng chỉ là ướt sàn. Đây là một lý do nữa để **không** nối thẳng vào vòi nước. Kiểm tra lỗ thoát nước ban công trước khi đi |
 | Hạn chót | **Trước Tết** (khoảng đầu tháng 2/2027) | Lắp xong và chạy thử ít nhất 1 tuần trước khi đi |
 | Wi-Fi ở ban công | **Có, sóng tốt** | Gửi Telegram trực tiếp từ ESP32, không cần bộ kích sóng |
 
@@ -179,3 +180,4 @@ Kịch bản mặc định của `uv run python -m watering.simulator`: bắt đ
 | 5 | Chỉ cần 3 ngày, cảnh báo qua Telegram, ngân sách dưới 1 triệu | Bỏ loadcell, thùng lớn và adapter. Bỏ server riêng ở bản MVP |
 | 6 | Dùng 4 bình 5L | Mỗi chậu một bình riêng, mỗi bình một phao. Giả lập: dư sức cho 3 ngày |
 | 7 | Ban công có sóng Wi-Fi tốt | Yêu cầu đã chốt đủ. Không cần bộ kích sóng |
+| 8 | Nước tràn không xuống tầng dưới; lỗ thoát tắc thì 20L chỉ ngập sàn ~2cm | Rủi ro tràn được giới hạn sẵn nhờ nguồn nước có hạn. Thêm việc kiểm tra lỗ thoát nước vào danh sách trước khi đi |
