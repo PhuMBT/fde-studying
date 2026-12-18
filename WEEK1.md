@@ -48,7 +48,7 @@ Lần đầu chạy sẽ thấy **20 failed, 5 passed**. Như vậy là đúng.
 uv run python -m watering.simulator --policy timer
 ```
 
-Lệnh này giả lập 10 ngày vắng nhà dịp Tết (thùng 30L, không ai châm nước), in bảng tổng kết và lưu file `data/sim_timer.csv`.
+Lệnh này giả lập 3 ngày vắng nhà (mỗi chậu một bình 5L, không ai châm nước), in bảng tổng kết và lưu file `data/sim_timer.csv`.
 
 Cài thêm cho VS Code: extension **Python** và **Jupyter** (của Microsoft). Từ Tuần 2 thêm **PlatformIO**.
 
@@ -91,7 +91,7 @@ uv run python -m watering.simulator --policy engine
 - [ ] So sánh bảng tổng kết của `timer` và `engine`: lượng nước dùng, % thời gian đất khô, số lần bơm chạy khô
 - [ ] Chạy thêm vài seed khác (`--seed 1`, `--seed 2`...) và thử không châm bình (`--refill-every 0`)
 - [ ] **Câu hỏi phân tích:** dù đã có engine, sẽ có chậu vẫn khô khá nhiều. Vì sao? Do ngưỡng, liều tưới, khung giờ, hay do bơm lệch lưu lượng? Tìm nguyên nhân bằng số liệu, đề xuất cấu hình mới, chạy lại để chứng minh
-- [ ] **Change request cho spec v0.1.0:** khi chạy với thùng 25L, cả 3 chậu vẫn khô khoảng 64% thời gian. Gợi ý: đếm cột `reason` trong khung giờ tưới. Rule nào chặn nhiều nhất? Mưa thường đến lúc mấy giờ, so với khung tưới buổi sáng? Dự báo sai thì sao? Thêm nữa: rule 1 chỉ đòi bình còn 300ml, có đủ cho liều 600ml không?
+- [ ] **Change request cho spec v0.1.0:** kịch bản 3 ngày chưa thấy rõ, nhưng chạy dài ngày (`--days 14 --refill-every 2`) thì cả 3 chậu khô khoảng 64% thời gian dù bình luôn còn nước. Gợi ý: đếm cột `reason` trong khung giờ tưới. Rule nào chặn nhiều nhất? Mưa thường đến lúc mấy giờ, so với khung tưới buổi sáng? Dự báo sai thì sao? Thêm nữa: rule 1 chỉ đòi bình còn 300ml, có đủ cho liều 600ml không?
   → Viết lại rule cho hợp lý (viết test trước), tăng `RULES_VERSION` lên `0.2.0`, rồi chứng minh bằng số liệu giả lập trước và sau khi sửa
 - [ ] Viết kết luận 5–10 dòng vào LOG.md, giống một bản đề xuất cho khách hàng
 

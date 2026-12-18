@@ -8,6 +8,19 @@
 
 ---
 
+## ⚠️ Cập nhật 2026-12-18: hạn chót Tết, chia thành 2 giai đoạn
+
+Khách cần hệ thống chạy được **trước Tết** (khoảng đầu tháng 2/2027), tức khoảng tuần 6 của lộ trình. Yêu cầu đã chốt ở mục 1 của DESIGN.md.
+
+| Giai đoạn | Tuần | Nội dung | Mốc |
+|---|---|---|---|
+| **1. MVP cho Tết** | 1–4 | Tuần 1 giữ nguyên. Tuần 2: phần cứng và firmware, chạy pin. **Tuần 3 (đổi): cảnh báo Telegram và heartbeat healthchecks.io gửi thẳng từ ESP32.** Tuần 4: lắp ra ban công, chạy thật 3 ngày khi anh vẫn ở nhà, sửa lỗi | **Cuối tuần 4: sẵn sàng cho Tết** |
+| **2. Học sâu** | 5–8 | Backend FastAPI và Postgres để lưu dữ liệu (nội dung Tuần 3–4 cũ), trợ lý AI và evals (Tuần 5 cũ), deploy (Tuần 6 cũ), dùng dữ liệu thật dịp Tết làm case study, phỏng vấn | Case study có số liệu thật từ dịp Tết |
+
+Nội dung chi tiết từng tuần bên dưới vẫn dùng được; chỉ đổi thứ tự theo bảng trên. MQTT, OTA và dự báo thời tiết là những phần cắt trước nếu bị trễ.
+
+---
+
 ## Cấu trúc một buổi tối (3 tiếng)
 
 | Thời gian | Việc |

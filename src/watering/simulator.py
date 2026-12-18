@@ -1,13 +1,13 @@
-"""Bộ giả lập ban công: 4 chậu cây thật của anh, bình nước, 4 bơm 12V, thời tiết.
+"""Bộ giả lập ban công: 4 chậu cây thật của anh, mỗi chậu một bình 5L và một bơm 12V, thời tiết.
 
 Dùng để test chính sách tưới trước khi có phần cứng, và sau này để test backend.
 
 Chạy:
     uv run python -m watering.simulator --policy timer
     uv run python -m watering.simulator --policy engine     (sau khi viết xong engine.py)
-    uv run python -m watering.simulator --policy engine --tank-ml 20000 --days 7   (thử thùng 20L, đi 7 ngày)
+    uv run python -m watering.simulator --policy engine --days 5 --bottle-ml 6000   (thử đi 5 ngày, bình 6L)
 
-Kịch bản mặc định là ĐI VẮNG DỊP TẾT: 10 ngày, thùng 30L, không ai châm nước.
+Kịch bản mặc định là ĐI VẮNG 3 NGÀY: mỗi chậu một bình 5L riêng, không ai châm nước.
 
 Mô hình (cố ý giữ đơn giản):
 - Mỗi chậu có lượng nước "thật" trong đất. Đất mất nước nhanh hơn khi trời nóng và khi có nắng chiếu,
@@ -15,8 +15,8 @@ Mô hình (cố ý giữ đơn giản):
 - Cảm biến đọc độ ẩm thật cộng thêm nhiễu ngẫu nhiên. Engine CHỈ nhìn thấy số đọc của cảm biến, giống ngoài đời.
 - Mỗi bơm có lưu lượng thật khác với giá trị cấu hình (20 ml/s), giống bơm thật lệch nhau 10–20%.
 - Tưới quá sức giữ nước của đất thì phần dư chảy ra đĩa hứng (drained_ml).
-- Bình còn dưới 100ml thì bơm hút toàn không khí (dry_run). Đây là chuyện phải tránh.
-- Có thể giả lập người châm đầy bình định kỳ lúc 20:00 (--refill-every N); mặc định không ai châm vì đang đi vắng.
+- Mỗi chậu lấy nước từ bình riêng của nó. Bình còn dưới 100ml thì bơm hút toàn không khí (dry_run). Đây là chuyện phải tránh.
+- Có thể giả lập người châm đầy các bình định kỳ lúc 20:00 (--refill-every N); mặc định không ai châm vì đang đi vắng.
 - Chậu chưa trồng cây (planted=False) thì bỏ qua: không đọc cảm biến, không tưới.
 """
 
@@ -38,9 +38,9 @@ from .models import Action, Decision, Forecast, PotConfig, PotHistory, Reading, 
 Policy = Callable[[datetime, Reading, PotConfig, PotHistory, TankState, Forecast], Decision]
 
 STEP = timedelta(minutes=10)
-TANK_CAPACITY_ML = 30000.0     # thùng 30L cho 10 ngày vắng nhà; đổi bằng --tank-ml
+BOTTLE_ML = 5000.0             # mỗi chậu một bình 5L; đổi bằng --bottle-ml
 PUMP_MIN_INTAKE_ML = 100.0  # dưới mức này bơm hút không khí
-FLOAT_LOW_ML = 250.0        # phao báo cạn khi bình còn dưới mức này
+FLOAT_LOW_ML = 250.0        # phao trong mỗi bình báo cạn khi còn dưới mức này
 PUMP_MAX_SECONDS = 30.0     # chốt an toàn: mỗi lần bơm tối đa 30 giây
 
 
@@ -134,18 +134,18 @@ class SimResult:
 
 def simulate(
     policy: Policy,
-    days: int = 10,
+    days: int = 3,
     seed: int = 42,
     start: datetime = datetime(2027, 1, 4),
     refill_every_days: int = 0,
     pots: Optional[List[PotPhysics]] = None,
-    tank_capacity_ml: float = TANK_CAPACITY_ML,
+    bottle_ml: float = BOTTLE_ML,
 ) -> SimResult:
     """Chạy giả lập theo từng bước 10 phút. refill_every_days=0 nghĩa là không ai châm nước."""
     rng = random.Random(seed)
     pots = pots if pots is not None else default_balcony()
     pots = [p for p in pots if p.planted]
-    tank_ml = tank_capacity_ml
+    tanks: Dict[int, float] = {p.config.pot_id: bottle_ml for p in pots}
     histories: Dict[int, PotHistory] = {p.config.pot_id: PotHistory() for p in pots}
     weather: Dict[date, DayWeather] = {}
     result = SimResult()
@@ -165,14 +165,15 @@ def simulate(
 
         # Có người châm đầy bình
         if refill_every_days and day_index > 0 and day_index % refill_every_days == 0 and t.hour == 20 and t.minute == 0:
-            result.events.append({"timestamp": t.isoformat(), "event": "REFILL", "tank_before_ml": round(tank_ml)})
-            tank_ml = tank_capacity_ml
+            result.events.append({"timestamp": t.isoformat(), "event": "REFILL", "bottles_before_ml": {k: round(v) for k, v in tanks.items()}})
+            tanks = {k: bottle_ml for k in tanks}
 
         temp_c = temperature_at(t, w)
         raining_now = w.rain and t.hour == w.rain_hour and t.minute == 0
 
         for pot in pots:
             cfg = pot.config
+            tank_ml = tanks[cfg.pot_id]
             # 1. Vật lý: đất mất nước, mưa hắt vào
             pot.water_ml = max(0.0, pot.water_ml - loss_ml_per_hour(pot, t, temp_c) * STEP.total_seconds() / 3600.0)
             drained = 0.0
@@ -196,6 +197,7 @@ def simulate(
                 delivered = min(wanted, max(0.0, tank_ml - PUMP_MIN_INTAKE_ML))
                 dry_run = delivered < wanted
                 tank_ml -= delivered
+                tanks[cfg.pot_id] = tank_ml
                 drained += pot.add_water(delivered)
                 prev = histories[cfg.pot_id]
                 histories[cfg.pot_id] = PotHistory(t, prev.watered_today_ml + delivered)
@@ -262,9 +264,9 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     parser = argparse.ArgumentParser(description="Giả lập hệ thống tưới 4 chậu ban công")
     parser.add_argument("--policy", choices=sorted(POLICIES), default="timer")
-    parser.add_argument("--days", type=int, default=10)
+    parser.add_argument("--days", type=int, default=3)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--tank-ml", type=float, default=TANK_CAPACITY_ML, help="dung tích thùng (ml), mặc định 30000")
+    parser.add_argument("--bottle-ml", type=float, default=BOTTLE_ML, help="dung tích bình của mỗi chậu (ml), mặc định 5000")
     parser.add_argument("--refill-every", type=int, default=0, help="châm đầy bình sau mỗi N ngày (0 = không châm)")
     parser.add_argument("--out", type=Path, default=None, help="file CSV đầu ra (mặc định data/sim_<policy>.csv)")
     args = parser.parse_args(argv)
@@ -275,7 +277,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             days=args.days,
             seed=args.seed,
             refill_every_days=args.refill_every,
-            tank_capacity_ml=args.tank_ml,
+            bottle_ml=args.bottle_ml,
         )
     except NotImplementedError as exc:
         print(f"Chưa chạy được policy '{args.policy}': {exc}", file=sys.stderr)
@@ -284,7 +286,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     out = args.out or Path("data") / f"sim_{args.policy}.csv"
     write_csv(result.rows, out)
 
-    print(f"Policy: {args.policy} · bình {args.tank_ml / 1000:g}L · {args.days} ngày · seed {args.seed} · {len(result.rows)} dòng → {out}\n")
+    print(f"Policy: {args.policy} · mỗi chậu 1 bình {args.bottle_ml / 1000:g}L · {args.days} ngày · seed {args.seed} · {len(result.rows)} dòng → {out}\n")
     header = f"{'Chậu':<16}{'Số lần':>8}{'Tưới (ml)':>11}{'Dư (ml)':>9}{'% khô':>8}{'Chạy khô':>10}"
     print(header)
     print("-" * len(header))
@@ -293,7 +295,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"{label:<16}{s['waterings']:>8}{s['delivered_ml']:>11}{s['drained_ml']:>9}{s['pct_time_too_dry']:>8}{s['dry_runs']:>10}")
     refills = sum(1 for e in result.events if e["event"] == "REFILL")
     tank_low = sum(1 for r in result.rows if r["reason"] == "TANK_LOW")
-    print(f"\nSố lần châm bình: {refills} · số lần bị chặn vì bình cạn (TANK_LOW): {tank_low}")
+    last = {int(r["pot_id"]): float(r["tank_ml"]) for r in result.rows}
+    left = " · ".join(f"chậu {k}: {v / 1000:.1f}L" for k, v in sorted(last.items()))
+    print(f"\nNước còn trong bình: {left}")
+    print(f"Số lần châm bình: {refills} · số lần bị chặn vì bình cạn (TANK_LOW): {tank_low}")
     return 0
 
 

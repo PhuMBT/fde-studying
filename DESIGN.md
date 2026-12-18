@@ -1,225 +1,180 @@
 # Thiết kế: Hệ thống tưới tự động cho chậu cây ban công
 
-**Đã chốt (2026-12-18):** 4 chậu cây lớn (chi tiết ở mục 1b). **Nguồn nước:** bình 5 lít không đủ (mục 1c); đi vắng 10 ngày thì **bắt buộc thùng 30L** (mục 0). **Đã biết:** cả 4 chậu có nắng 6:00–12:00, bị mưa hắt tới, có lỗ thoát nước và đĩa hứng (mục 1d). **Ban công không có ổ điện** và **chỉ cần tưới tự động khi đi vắng dịp lễ, Tết** (mục 0). **Chưa biết:** sóng Wi-Fi ở ban công. Linh kiện mua trên Shopee.
+**Phiên bản 2026-12-18 (đã chốt yêu cầu).** Lịch sử các lần đổi yêu cầu nằm ở mục 9 cuối tài liệu.
 
----
+## 1. Yêu cầu đã chốt
 
-## 0. ⚠️ Yêu cầu thay đổi (2026-12-18): chỉ tưới khi vắng nhà, ban công không có điện
-
-### Yêu cầu mới thực chất là gì
-- Hệ thống **không chạy quanh năm**: mỗi năm chỉ dùng vài lần (Tết, 30/4–1/5, 2/9), mỗi lần **3–10 ngày, không ai châm nước**
-- **Hạn chót thật: Tết Đinh Mùi, khoảng đầu tháng 2/2027**, tức khoảng 7 tuần nữa. Hệ thống phải lắp xong và chạy thử **ít nhất 1 tuần trước Tết**
-- Không có ổ điện, nên chỉ còn ba lựa chọn: **chạy pin**, **kéo dây điện từ trong nhà**, hoặc **không dùng điện**
-
-### Nước cho 10 ngày
-| Điều kiện dịp Tết | 3 chậu đang trồng | Khi đã trồng chậu 4 |
+| Hạng mục | Đã chốt | Hệ quả cho thiết kế |
 |---|---|---|
-| Miền Bắc (mát, ẩm, ít nắng): khoảng 40–50% mức mùa nóng | ~10–15 L | ~12–18 L |
-| Miền Nam (mùa khô, nắng): gần bằng mức mùa nóng | ~20–33 L | ~23–38 L |
+| Khi nào dùng | **Chỉ khi vắng nhà** dịp lễ, Tết; ở nhà thì tưới tay | Không cần chạy quanh năm. Bật "chế độ đi vắng" trước khi đi |
+| Thời gian tự chạy | **3 ngày, không ai châm nước** | Lượng nước, pin và độ phức tạp đều giảm nhiều |
+| Nguồn nước | **4 bình 5 lít, mỗi chậu một bình** | Chậu này hỏng không ảnh hưởng chậu khác. Không cần thùng lớn |
+| Điện | **Ban công không có ổ điện** | Chạy ắc quy 12V, ESP32 ngủ sâu giữa các lần đo |
+| Cảnh báo | **Telegram** | ESP32 gửi thẳng lên Telegram, không bắt buộc phải có server riêng |
+| Ngân sách linh kiện | **Dưới 1 triệu VNĐ** | Bỏ loadcell, dùng bơm màng 12V giá rẻ (mục 4) |
+| Nắng, mưa, thoát nước | Nắng 6:00–12:00, bị mưa hắt, có lỗ thoát và đĩa hứng | Hộp điện IP65, bình phải có nắp, tưới sáng sớm |
+| Hạn chót | **Trước Tết** (khoảng đầu tháng 2/2027) | Lắp xong và chạy thử ít nhất 1 tuần trước khi đi |
+| **Chưa biết** | **Sóng Wi-Fi ở ban công** | **Bắt buộc phải có** để gửi Telegram. Cần kiểm tra ngay (mục 8) |
 
-→ **Thùng 30L là bắt buộc** với mọi phương án. Ở miền Nam thì nên phủ gốc để có dư.
+## 2. Bốn chậu và cấu hình khởi điểm
 
-### Các phương án
+Các con số là ước lượng khởi điểm cho ngày nắng nóng. Từ Tuần 2 sẽ hiệu chỉnh bằng số đo thật.
 
-| | A. Tưới tự chảy + đầu tưới gốm (không cần điện) | B. ESP32 chạy pin, bơm 12V ⭐ *cho mục tiêu học* | C. Kéo dây điện từ trong nhà |
-|---|---|---|---|
-| Cách hoạt động | Thùng đặt **cao hơn** chậu. Mỗi chậu cắm 1–2 cọc gốm: đất khô thì cọc tự mở cho nước chảy, đất ẩm thì tự đóng | Như thiết kế hiện tại, nhưng nguồn là **ắc quy 12V 7–9Ah**; ESP32 ngủ sâu (deep sleep), 10–15 phút thức dậy một lần | Như thiết kế hiện tại, nguồn adapter |
-| Chi phí (không tính thùng) | ~200–400k | ~1–1,4 triệu (thêm ắc quy và bộ sạc) | ~800k–1,1 triệu + dây nối dài |
-| Độ tin cậy khi vắng 10 ngày | Cao: không có phần mềm, pin hay mạng nào có thể hỏng | Trung bình: cần chạy thử kỹ trước | Thấp: dây đi qua khe cửa, dính mưa; mất điện là hệ thống ngừng |
-| Theo dõi từ xa | Không có | Có (nếu ban công có Wi-Fi): độ ẩm, lượng nước còn, cảnh báo qua Telegram | Có |
-| Giá trị cho việc học FDE | Thấp | **Cao**: đủ firmware, dữ liệu, backend, AI, vận hành | Cao, nhưng không an toàn |
-
-**Nếu đây là khách hàng thật, FDE sẽ khuyên phương án A**: rẻ, chắc chắn và đúng nhu cầu (chỉ dùng vài lần mỗi năm). Khuyên khách giải pháp **đơn giản hơn** thứ mình định làm cũng là một câu chuyện phỏng vấn rất tốt.
-
-**Cho mục tiêu học, phương án B** giữ được toàn bộ lộ trình. Có thể **kết hợp A và B**: cọc gốm lo phần tưới (dự phòng an toàn), còn ESP32 chạy pin lo **theo dõi, cảnh báo** và tưới bù bằng bơm cho chậu nào vẫn khô. Như vậy phần mềm có hỏng thì cây vẫn sống.
-
-### Nếu chọn B: điện năng của ắc quy
-| Thành phần | Mỗi ngày (ước tính, tính ở 12V) |
-|---|---|
-| ESP32 ngủ sâu, gồm cả dòng tiêu hao của mạch hạ áp và mạch nạp USB (bo DevKit thường tốn 5–10mA) | ~0,15–0,25 Ah |
-| Thức dậy đo và gửi Wi-Fi, 96 lần/ngày × vài giây | ~0,01 Ah |
-| Bơm: khoảng 9 lần/ngày × 25 giây × 0,4A | ~0,03 Ah |
-| **Tổng** | **~0,2–0,3 Ah/ngày → 10 ngày ≈ 2–3 Ah** |
-
-Ắc quy axit-chì kín 12V 7Ah chỉ nên xả khoảng 50%, tức ~3,5Ah dùng được, **đủ cho 10 ngày nhưng sát**. Nên chọn loại 9Ah, hoặc dùng bo ESP32 tiết kiệm điện (ví dụ FireBeetle, ESP32-C3) để giảm dòng ngủ xuống dưới 1mA, khi đó ắc quy dùng được hàng tháng. Ắc quy axit-chì an toàn hơn pin lithium khi để ngoài ban công nắng nóng. Sạc đầy ở trong nhà trước mỗi chuyến đi.
-
----
-
-## 1. Discovery: làm như đang ngồi với khách hàng
-
-Trước khi mua linh kiện, anh tự trả lời các câu sau. Đây chính là bước discovery của một FDE:
-
-| Câu hỏi | Vì sao quan trọng |
-|---|---|
-| Có bao nhiêu chậu, loại cây gì, chậu to cỡ nào? | Quyết định số kênh bơm và lượng nước mỗi lần tưới |
-| Nắng chiếu mấy tiếng, vào buổi sáng hay chiều? | Tốc độ đất khô, và có cần chống nắng cho hộp điện không |
-| Mưa có hắt vào chậu hoặc vào hộp điện không? | Có cần đọc dự báo thời tiết không, mức chống nước cần thiết |
-| Anh đi vắng lâu nhất bao nhiêu ngày? | **Bình 5 lít có đủ không**, xem phép tính bên dưới |
-| Bình đặt cao hơn hay thấp hơn chậu? | Rủi ro **nước tự chảy theo hiện tượng siphon** sau khi bơm đã tắt |
-| Chậu có lỗ thoát nước, có đĩa hứng không? | Tưới dư có làm tràn ra sàn, ảnh hưởng hàng xóm tầng dưới không |
-| Ổ điện cách chậu bao xa? | Chiều dài dây và ống, vị trí đặt hộp điện |
-
-## 1b. Bốn chậu thật và cấu hình khởi điểm
-
-Các con số dưới đây là **ước lượng khởi điểm** (lượng nước mất qua bề mặt chậu × hệ số của từng loại cây, cho ngày nắng nóng). Chúng sẽ được hiệu chỉnh bằng số liệu đo thật từ Tuần 2.
-
-| Chậu | Cây | Kích thước (cm) | Đất | Nước/ngày (ước tính) | Ngưỡng dưới | Liều | Tối đa/ngày | Đặc điểm cần lưu ý |
+| Chậu | Cây | Kích thước (cm) | Đất | Nước/ngày | **Nước cho 3 ngày** | Ngưỡng dưới | Liều | Tối đa/ngày |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Sử quân tử | 30×30×60 | ~54 L | **0,8–1,5 L** | 35% | 500 ml | 1.500 ml | Dây leo nhiều lá nên uống nhiều nhất. Chậu sâu 60cm: cảm biến chỉ đo được lớp đất 8–10cm trên cùng |
-| 2 | Hoa hồng | 40×40×40 | ~64 L | **0,8–1,2 L** | 40% | 600 ml | 1.500 ml | Thích tưới sâu, ít lần; tránh làm ướt lá (dễ bị nấm), tưới sáng sớm |
-| 3 | Dành dành | 30×30×30 | ~27 L | **0,4–0,6 L** | 45% | 300 ml | 900 ml | Thích đất ẩm đều nhưng **rất sợ úng**; ưa đất hơi chua |
-| 4 | *(trống, sẽ trồng hoa hồng)* | 30×30×30 | ~27 L | 0,3–0,5 L | 40% | 300 ml | 600 ml | **Tắt kênh 4 cho đến khi trồng.** 2–3 tuần đầu sau khi trồng cần tưới thường xuyên hơn |
+| 1 | Sử quân tử | 30×30×60 | ~54 L | 0,8–1,5 L | **2,4–4,5 L** | 35% | 500 ml | 1.500 ml |
+| 2 | Hoa hồng | 40×40×40 | ~64 L | 0,8–1,2 L | **2,4–3,6 L** | 40% | 600 ml | 1.500 ml |
+| 3 | Dành dành | 30×30×30 | ~27 L | 0,4–0,6 L | **1,2–1,8 L** | 45% | 300 ml | 900 ml |
+| 4 | *(trống, sẽ trồng hồng)* | 30×30×30 | ~27 L | 0,3–0,5 L | 0,9–1,5 L | 40% | 300 ml | 600 ml |
 
-## 1c. ⚠️ Phát hiện quan trọng: bình 5 lít không đủ
+**Bình 5L có đủ không?** Đủ, nếu **tưới đẫm trước khi đi**. Lượng nước sẵn có trong đất (chậu 54–64L đất giữ được 10–11L nước) gánh phần lớn nhu cầu, bơm chỉ cần bù thêm. Giả lập 3 ngày cho thấy mỗi chậu chỉ dùng **0,6–1,4 L**, bình còn dư **3,6–4,4 L** (mục 7). Chậu sử quân tử là chậu sát nhất trong trường hợp xấu nhất. Nếu lo, có thể phủ gốc hoặc nối thông đáy bình 4 với bình 1 cho đến khi trồng chậu 4.
 
-- 3 chậu đang trồng: **khoảng 2–3,3 lít/ngày**. Khi trồng thêm chậu 4: **khoảng 2,3–3,8 lít/ngày**
-- → **Bình 5 lít chỉ dùng được 1,5–2 ngày.** Gần như ngày nào cũng phải châm, mất luôn ý nghĩa của tưới tự động
+Lưu ý riêng từng cây: hồng nên tránh làm ướt lá và tưới sáng sớm; dành dành **sợ úng**; chậu sử quân tử sâu 60cm nên cảm biến chỉ đo được lớp đất trên cùng.
 
-Đây là tình huống FDE gặp thường xuyên: **yêu cầu ban đầu của khách hàng mâu thuẫn với số liệu thực tế**. Việc của FDE là đưa ra các phương án kèm đánh đổi để khách chọn:
+## 3. Kiến trúc
 
-| Phương án | Bình cạn sau | Chi phí thêm | Ghi chú |
-|---|---|---|---|
-| Giữ bình 5L | 1,5–2 ngày | 0 | Hệ thống thành ra chỉ "tưới hộ khi quên", không đi vắng được |
-| ⭐ **Thùng nhựa 25–30L có nắp** | **7–10 ngày** | 80–150k | Đơn giản nhất. Phải đổi loadcell 5kg sang loại 50kg |
-| Nối vòi nước + van điện từ | Không giới hạn | 150–300k | Cần có vòi ở ban công. Van kẹt thì **ngập ban công**, nên bắt buộc thêm cảm biến rò rỉ và một van khóa tay |
-| Phủ gốc (vỏ thông, rơm, xơ dừa) | Kéo dài thêm 20–30% | ~50k | Nên làm thêm, kết hợp được với mọi phương án |
+```
+┌──────────────────────────── BAN CÔNG ────────────────────────────┐
+│  Bình 5L ×3 (có nắp, đặt THẤP hơn chậu)                          │
+│   │ ống hút + phao báo cạn                                       │
+│   ▼                                                              │
+│  Bơm màng 12V ×3 ──► ống ──► que tưới ──► chậu 1, 2, 3            │
+│   ▲ MOSFET                         cảm biến ẩm ◄── mỗi chậu        │
+│  ┌┴───────────── ESP32 (hộp IP65) ─────────────┐                  │
+│  │ Ngủ sâu, 10 phút thức dậy một lần:          │                  │
+│  │  1. bật nguồn cảm biến → đọc → tắt           │                  │
+│  │  2. Watering Engine + chốt an toàn → bơm      │  ← chạy offline  │
+│  │  3. đến hẹn thì bật Wi-Fi: gửi cảnh báo,      │                  │
+│  │     báo cáo ngày, ping heartbeat             │                  │
+│  └──────────────────────────────────────────────┘                 │
+│  Ắc quy 12V 5Ah ──► mạch hạ áp 5V ──► ESP32                      │
+└──────────────────────────────┬───────────────────────────────────┘
+                               │ Wi-Fi (HTTPS)
+             ┌─────────────────┼──────────────────────┐
+             ▼                 ▼                      ▼
+     Telegram Bot API   healthchecks.io        (Giai đoạn 2, sau Tết)
+     cảnh báo, báo cáo  báo qua Telegram       Backend FastAPI + Postgres,
+                        nếu ESP32 im lặng      trợ lý AI, phân tích dữ liệu
+```
 
-**Khuyến nghị: thùng 25–30L kết hợp phủ gốc.** Vẫn đo lượng nước bằng cân, vẫn cảnh báo châm nước, vẫn chống chạy khô như thiết kế cũ.
+**Nguyên tắc:** *thiết bị tự lo an toàn và tự tưới, mạng chỉ dùng để báo tin.* Mất Wi-Fi thì cây vẫn được tưới, chỉ mất cảnh báo.
 
-## 1d. Nắng, mưa, đĩa hứng: hệ quả cho thiết kế
+**Bản MVP trước Tết không cần server riêng.** Phần backend, dữ liệu và AI trong lộ trình học chuyển sang giai đoạn 2 (xem mục "Cập nhật 2026-12-18" ở đầu PLAN.md).
 
-| Thông tin | Hệ quả |
-|---|---|
-| **Nắng 6:00–12:00** (khoảng 6 tiếng nắng sáng) | Hợp với cả 3 loại cây: hồng cần ít nhất 6 tiếng nắng, dành dành thích nắng sáng. Đất mất nước nhiều nhất trong buổi sáng, nên **khung tưới chính là 6:00–8:00**: tưới ngay đầu giờ nắng để cây có nước dùng cả buổi. Khung chiều 17:00–19:00 để bù khi trời nóng |
-| **Bị mưa hắt tới** | Rule `RAIN_FORECAST` giờ áp dụng cho cả 4 chậu. Hộp điện phải đạt **IP65**, mạch của cảm biến phải phủ keo chống ẩm. **Thùng nước phải có nắp** để nước mưa không làm sai số đo của cân, và để không thành chỗ muỗi đẻ trứng |
-| **Có lỗ thoát và đĩa hứng** | Tưới dư hoặc mưa to thì nước đọng trong đĩa. Đĩa đọng nước lâu vừa thành **ổ muỗi**, vừa làm **dành dành dễ thối rễ**. Nên lót sỏi hoặc kê chân cho đáy chậu cao hơn mặt nước trong đĩa. Liều tưới nên vừa đủ để hạn chế nước dư (bộ giả lập có đo cột `drained_ml`) |
+## 4. Danh sách linh kiện: dưới 1 triệu
 
-Dù chọn phương án nào, hệ thống vẫn **bắt buộc** phải đo được lượng nước còn lại, cảnh báo khi cần châm thêm, và không bao giờ cho bơm chạy khô.
-
----
-
-## 2. Chọn phương án bơm
-
-| Phương án | Ưu điểm | Nhược điểm |
-|---|---|---|
-| **A. Mỗi chậu một bơm chìm 5V** ⭐ | Rẻ (20–30k/bơm), điều khiển riêng từng chậu, dễ làm | Lưu lượng không đều tuyệt đối, phải hiệu chỉnh ml/giây |
-| B. 1 bơm + van điện từ cho từng chậu | Chỉ cần 1 bơm | Van 12V đắt, cần thêm nguồn 12V, lắp phức tạp |
-| C. 1 bơm + chia nhánh + béc nhỏ giọt | Rẻ nhất, đơn giản nhất | Chậu nào cũng tưới như nhau, không điều khiển riêng được |
-| D. Bơm nhu động (peristaltic) | Định lượng chính xác, tự mồi nước, không bị siphon | 150–250k/bơm, chạy chậm |
-
-**Khuyến nghị: phương án A, nhưng dùng bơm 12V thay vì 5V.**
-
-Lý do đổi sang 12V là **cột áp** (độ cao bơm đẩy nước lên được). Chậu 1 cao 60cm, và bình phải đặt **thấp hơn** miệng chậu để tránh siphon, nên bơm phải đẩy nước lên ít nhất 70–80cm, cộng thêm ma sát trong ống. Bơm mini 5V chỉ đẩy được tối đa khoảng 40–100cm, và càng gần mức tối đa thì nước càng chảy yếu. Bơm chìm 12V loại không chổi than (brushless) đẩy được 2–3m, bền hơn, và mỗi lần tưới 300–600ml chỉ mất 15–30 giây.
-
----
-
-## 3. Danh sách linh kiện (BOM)
-
-Giá chỉ là ước lượng trên Shopee, anh kiểm tra lại khi đặt mua.
+Giá chỉ là ước lượng trên Shopee, anh kiểm tra lại khi đặt mua. Bình 5L dùng lại bình có sẵn.
 
 | # | Linh kiện | SL | Giá ước tính | Ghi chú |
 |---|---|---|---|---|
-| 1 | ESP32 DevKit V1 (chip USB CP2102 hoặc CH340) | 1 | 90–130k | Có Wi-Fi, lập trình bằng C++ (Arduino) |
-| 2 | Cảm biến độ ẩm đất **điện dung** v1.2 | 4 | 20–30k/cái | **Không mua loại điện trở (2 chân kim loại) vì bị ăn mòn sau vài tuần** |
-| 3 | **Bơm chìm 12V không chổi than, cột áp ≥ 2m** | 4 | 80–150k/cái | **Đã đổi từ 5V** (xem mục 2). Chậu 4 chưa trồng nên mua 3 cái trước cũng được |
-| 4 | Module MOSFET 4 kênh, **logic level** (ví dụ AO3400 hoặc D4184) | 1 | 40–60k | Tránh module IRF520 vì không mở hết ở mức 3,3V của ESP32. Có thể dùng relay 4 kênh 5V thay thế |
-| 5 | Diode 1N4007 hoặc 1N5819 | 5 | ~10k | Gắn ngược song song với mỗi bơm để chống xung điện |
-| 6 | **Loadcell + module HX711**: *chờ chốt bình*. Bình 5L dùng loại 5kg; thùng 25–30L dùng bộ 4 loadcell 50kg (half-bridge) | 1 bộ | 40–80k | Cân bình nước → biết chính xác còn bao nhiêu ml và mỗi lần tưới ra bao nhiêu |
-| 7 | Phao báo mực nước (float switch) | 1 | ~20k | Lớp bảo vệ thứ hai chống chạy khô, độc lập với loadcell |
-| 8 | Ống mềm (đường kính trong khớp với đầu ra của bơm) + cút chữ T | 5–6m | 30–50k | Đo đầu ra của bơm trước khi mua ống |
-| 9 | Que cắm tưới nhỏ giọt | 6 | 30–40k | **Chậu 1 và chậu 2 mỗi chậu cắm 2 que** để nước thấm đều chậu lớn |
-| 10 | **Nguồn adapter 12V 3A** + jack DC cái | 1 | 70–100k | **Đã đổi từ 5V.** Chỉ bật 1 bơm mỗi lúc |
-| 10b | **Mạch hạ áp 12V → 5V** (LM2596 hoặc Mini-360) | 1 | 15–25k | **Mới thêm**, để cấp nguồn cho ESP32 từ adapter 12V |
-| 11 | Hộp điện chống nước IP65 + ốc siết cáp | 1 | 50–80k | Ban công có nắng và mưa |
-| 12 | Breadboard, dây dupont, cầu đấu (terminal), co nhiệt | 1 bộ | ~60k | |
-| 13 | *(Tùy chọn)* Cảm biến nhiệt độ/độ ẩm SHT31 hoặc DHT22 | 1 | 50–100k | Có thêm dữ liệu cho phân tích và cho LLM |
+| 1 | ESP32 DevKit V1 | 1 | ~100k | |
+| 2 | Cảm biến độ ẩm đất **điện dung** v1.2 | 3 | ~75k | Không mua loại điện trở (bị ăn mòn) |
+| 3 | **Bơm màng 12V R385** | 3 | ~165k | Tự mồi nước, đặt ngoài bình, đẩy cao được khoảng 2m. Khi tắt thì chặn dòng, hạn chế siphon |
+| 4 | Module MOSFET 4 kênh logic level (AO3400 hoặc D4184) | 1 | ~50k | Không dùng IRF520 |
+| 5 | Diode 1N5819 | 4 | ~10k | Chống xung điện từ bơm |
+| 6 | Phao báo mực nước (loại treo thẳng đứng) | 3 | ~60k | Treo qua lỗ khoan trên nắp bình |
+| 7 | **Ắc quy axit-chì kín 12V 5Ah** | 1 | ~150k | Đủ cho khoảng 8 ngày, gấp gần 3 lần mức cần (mục 5) |
+| 8 | Sạc ắc quy 12V, loại tự ngắt khi đầy | 1 | ~90k | Bỏ được nếu nhà đã có |
+| 9 | Mạch hạ áp 12V → 5V (Mini-360 hoặc LM2596) | 1 | ~20k | |
+| 10 | Ống mềm 5–6m + cút chữ T | 1 bộ | ~40k | Đo đầu bơm trước khi mua ống |
+| 11 | Que tưới nhỏ giọt | 5 | ~30k | Chậu 1 và chậu 2 mỗi chậu 2 que |
+| 12 | Hộp điện IP65 + ốc siết cáp | 1 | ~60k | |
+| 13 | Điện trở chia áp đo pin (100k + 33k), dây, cầu đấu, co nhiệt, breadboard | 1 bộ | ~60k | |
+| | **Tổng** | | **~910k** | |
 
-**Tổng: khoảng 800k–1,1 triệu VNĐ** (tăng so với bản trước vì bơm 12V, chưa tính thùng nước lớn). Hàng ship thường mất 3–7 ngày, nên **đặt hàng ngay tối đầu tiên**.
+**Khi trồng chậu 4:** mua thêm 1 bơm, 1 phao, 1 cảm biến (~100k). Module MOSFET đã sẵn kênh thứ 4.
 
----
+**Đã bỏ so với bản trước:** loadcell (thay bằng phao cho từng bình và ước lượng lượng nước theo số giây bơm), bơm chìm brushless (quá đắt), adapter (không có ổ điện), thùng 30L (không cần cho 3 ngày).
 
-## 4. Kiến trúc
+## 5. Điện năng
 
-```
-┌─────────────── BAN CÔNG ───────────────┐
-│ Thùng nước trên cân ── 4 bơm 12V ─────►│ ống ─► 4 chậu (mỗi chậu 1 cảm biến ẩm)
-│        │ phao                           │
-│   ┌────▼──────────── ESP32 ───────────┐ │
-│   │ Firmware C++:                     │ │
-│   │  • đọc cảm biến mỗi 10 phút       │ │
-│   │  • RULE TẠI CHỖ + CHỐT AN TOÀN    │ │  ← vẫn tưới được khi mất Wi-Fi hoặc server sập
-│   │  • gửi telemetry, nhận cấu hình   │ │
-│   └───────────────┬───────────────────┘ │
-└───────────────────┼─────────────────────┘
-                    │ MQTT / HTTPS
-          ┌─────────▼──────────┐
-          │ Backend FastAPI    │── Postgres (telemetry, sự kiện tưới, cấu hình)
-          │  • Watering Engine │── Open-Meteo (dự báo mưa, nắng nóng)
-          │    + reason codes  │── Telegram bot (cảnh báo, hỏi đáp)
-          │  • API cấu hình    │── LLM agent (Claude): hỏi đáp, gợi ý ngưỡng cho từng loại cây
-          └────────────────────┘
-```
-
-**Nguyên tắc thiết kế quan trọng nhất:** *edge giữ quyền an toàn, cloud chỉ để tối ưu.*
-ESP32 phải tự tưới đúng và an toàn kể cả khi không có mạng. Server chỉ gửi xuống cấu hình và gợi ý, không bao giờ trực tiếp ra lệnh bật bơm vô hạn.
-
-### Đối chiếu với kinh nghiệm Decision Engine của anh
-
-| Ngân hàng | Hệ thống tưới |
+| Thành phần | Mỗi ngày (ở 12V) |
 |---|---|
-| Hồ sơ vay | Một lần đọc cảm biến của một chậu |
-| Knock-out rules | Bình gần cạn, phao báo hết nước, ngoài khung giờ tưới, đã đạt lượng tưới tối đa trong ngày |
-| Scorecard | "Mức độ khát" = độ ẩm, nhiệt độ, nắng và lượng tưới gần đây |
-| Approve / Refer / Decline + reason code | `WATER` / `WAIT` / `SKIP` + `MOISTURE_BELOW_35`, `TANK_LOW`, `RAIN_FORECAST`... |
-| Audit trail | Log mọi quyết định cùng phiên bản rule |
+| ESP32 ngủ sâu + mạch hạ áp (bo DevKit tốn 5–10mA) | ~0,15–0,25 Ah |
+| Cảm biến: **chỉ cấp điện lúc đo** (mỗi cái ~5mA; để bật suốt ngày sẽ tốn thêm ~0,2 Ah/ngày) | ~0 |
+| Thức dậy và bật Wi-Fi vài chục lần/ngày | ~0,01 Ah |
+| Bơm R385: khoảng 6 lần/ngày × 25 giây × 0,6A | ~0,03 Ah |
+| **Tổng** | **~0,2–0,3 Ah/ngày → 3 ngày ≈ 1 Ah** |
 
-Khi đi phỏng vấn, đây chính là câu chuyện cầu nối giữa 12 năm kinh nghiệm cũ và dự án mới.
+Ắc quy 5Ah chỉ nên xả khoảng 50%, tức ~2,5Ah dùng được, **gấp khoảng 2,5 lần mức cần**. Sạc đầy ở trong nhà trước mỗi chuyến đi. Ắc quy axit-chì an toàn hơn pin lithium khi để ngoài ban công nắng nóng.
 
----
+## 6. Logic tưới và cảnh báo
 
-## 5. Logic tưới (bản đầu tiên)
+### Watering Engine (chạy trên ESP32 mỗi 10 phút)
+Thứ tự knock-out như trong `src/watering/engine.py`: `TANK_LOW` → `SENSOR_FAULT` → `OUTSIDE_WINDOW` → `SOAKING` → `DAILY_MAX` → `RAIN_FORECAST` → `MOISTURE_LOW` (tưới) → `MOISTURE_OK`.
+Mỗi chậu xét theo **bình riêng** của nó. Rule `RAIN_FORECAST` của spec v0.1.0 đang chặn tưới quá tay; sửa rule này là bài change request Tuần 1.
 
-```
-Mỗi 10 phút, với từng chậu:
-  độ_ẩm = trung vị của 10 lần đọc, quy đổi sang % theo hiệu chỉnh khô/ướt riêng của chậu đó
-  NẾU phao báo hết nước HOẶC bình < 300ml        → SKIP: TANK_LOW (và cảnh báo)
-  NẾU ngoài khung giờ 6–8h hoặc 17–19h           → WAIT: OUTSIDE_WINDOW
-  NẾU vừa tưới chậu này chưa quá 45 phút         → WAIT: SOAKING (nước cần thời gian thấm, cảm biến báo trễ)
-  NẾU lượng tưới hôm nay ≥ mức tối đa của chậu   → SKIP: DAILY_MAX
-  NẾU dự báo mưa và chậu bị mưa hắt tới          → SKIP: RAIN_FORECAST
-  NẾU độ_ẩm < ngưỡng_dưới của loại cây           → WATER: bơm một liều theo cấu hình của chậu (300–600ml)
-  NGƯỢC LẠI                                       → WAIT: MOISTURE_OK
-Sau mỗi lần bơm: lấy khối lượng bình trước trừ sau để ra số ml thực tế đã tưới.
-  Bơm chạy mà bình không nhẹ đi → bơm hỏng, ống tắc hoặc tuột ống → khóa kênh đó và cảnh báo.
-```
+### Chốt an toàn cài cứng trong firmware
+1. Mỗi lần bơm tối đa **30 giây**
+2. Chỉ **1 bơm** chạy tại một thời điểm
+3. Phao của bình nào báo cạn thì **khóa bơm của bình đó**
+4. Có giới hạn lượng nước mỗi ngày cho từng chậu
+5. Cổng MOSFET có **điện trở kéo xuống 10k**, để bơm không tự chạy lúc ESP32 khởi động hoặc đang ngủ
+6. Cảm biến cho giá trị vô lý thì không tưới theo cảm biến đó, chỉ cảnh báo
+7. **Ắc quy dưới 11,5V thì dừng tưới**, chỉ gửi cảnh báo, để ắc quy không bị xả cạn
 
-### Chốt an toàn, cài cứng trong firmware (server không thể ghi đè)
-1. Mỗi lần bơm chạy tối đa **30 giây**
-2. Chỉ **1 bơm** chạy tại một thời điểm, tránh sụt nguồn
-3. Phao báo cạn thì **tắt mọi bơm ngay**, bất kể rule nào
-4. Có giới hạn tổng lượng nước mỗi ngày cho từng chậu
-5. Khi khởi động, mọi chân điều khiển bơm ở mức LOW
-6. Cảm biến cho giá trị vô lý (0% hoặc 100% liên tục) thì **không tưới theo cảm biến đó**, chỉ cảnh báo
+### Cảnh báo Telegram
+| Mã | Khi nào | Mức |
+|---|---|---|
+| `DAILY_REPORT` | 20:00 mỗi ngày: độ ẩm từng chậu, nước ước tính còn lại trong từng bình, điện áp ắc quy | Thông tin |
+| `TANK_LOW` | Phao của một bình báo cạn | 🔴 Khẩn |
+| `NO_EFFECT` | Đã bơm nhưng 60 phút sau độ ẩm không tăng → bơm hỏng, ống tuột hoặc tắc | 🔴 Khẩn |
+| `SENSOR_FAULT` | Cảm biến cho giá trị vô lý | 🟠 Cảnh báo |
+| `BATTERY_LOW` | Ắc quy dưới 11,8V | 🟠 Cảnh báo |
+| *(im lặng)* | ESP32 chết hoặc mất Wi-Fi nên không gửi được gì | healthchecks.io gửi Telegram khi quá 60 phút không nhận được ping |
 
----
+Mỗi loại cảnh báo gửi **tối đa 1 lần mỗi 6 giờ** để không bị spam. Bot token Telegram để trong `secrets.h`, file này đã nằm trong `.gitignore`.
 
-## 6. Lưu ý kỹ thuật dễ sai
+**Vì sao cần healthchecks.io:** thiết bị đã chết thì không thể tự báo là mình chết. Cần một bên thứ ba ngồi chờ tín hiệu ("dead man's switch"). healthchecks.io miễn phí, có sẵn tích hợp Telegram, không cần tự dựng server.
 
-- **Siphon:** nếu bình đặt cao hơn miệng ống ở chậu, nước sẽ tự chảy tiếp sau khi bơm tắt, có thể làm cạn cả bình. Cách khắc phục: **đặt bình thấp hơn chậu**, hoặc khoét một lỗ thông khí nhỏ trên ống ở đoạn cao nhất.
-- **ESP32 ADC:** cảm biến phải nối vào **ADC1** (GPIO 32–39). ADC2 không đọc được khi Wi-Fi đang bật.
-- **Chậu sâu (chậu 1 cao 60cm):** cảm biến chỉ đo được lớp đất trên cùng. Lớp mặt khô trong khi đáy chậu còn ướt là chuyện bình thường. Cắm cảm biến cách gốc khoảng 1/3 bán kính chậu, cắm hết chiều dài que đo, và đặt **cách xa que tưới** để không đọc nhầm chỗ vừa được tưới ướt. Sau này có thể thêm cảm biến thứ hai cho chậu 1.
-- **Hiệu chỉnh cảm biến:** từng cảm biến có giá trị khô và ướt khác nhau. Đo giá trị ngoài không khí (khô) và khi nhúng trong cốc nước (ướt), rồi lưu theo từng chậu.
-- **Hiệu chỉnh bơm:** đo số ml/giây của từng bơm bằng cốc đong hoặc bằng loadcell. Các bơm thường lệch nhau 20–30%.
-- **Đất nối chung (GND):** GND của nguồn 5V, ESP32 và module MOSFET phải nối chung với nhau.
-- **Chống nước:** cắm cảm biến sao cho phần mạch điện tử ở trên mặt đất. Phủ keo hoặc sơn chống ẩm lên mạch cảm biến, luồn dây vào hộp qua ốc siết cáp.
-- **Thử trên bàn trước:** dùng thau nước và cốc đong, chạy thử 2–3 ngày rồi mới mang ra ban công.
+## 7. Kết quả giả lập: 3 ngày, mỗi chậu một bình 5L
+
+Kịch bản mặc định của `uv run python -m watering.simulator`: bắt đầu với đất đủ ẩm (tưới đẫm trước khi đi), nắng nóng, có mưa hắt, không ai châm nước. Thử với 4 seed thời tiết khác nhau, dùng engine đã sửa rule mưa:
+
+| | Sử quân tử | Hoa hồng | Dành dành |
+|---|---|---|---|
+| % thời gian đất khô hơn ngưỡng | 2–10% | 3–8% | 0–9% |
+| Nước đã dùng | ~0,9 L | 0,7–1,4 L | 0,6–0,9 L |
+| Nước còn trong bình | ~4,1 L | 3,6–4,3 L | 4,1–4,4 L |
+
+→ Bình 5L dư sức cho 3 ngày. Số liệu thật sẽ khác, nhưng mức dư lớn như vậy cho thấy thiết kế an toàn.
+
+## 8. Lưu ý lắp đặt và kỹ thuật
+
+- **Kiểm tra Wi-Fi ngay tối nay:** cầm điện thoại ra đúng chỗ định đặt hộp điện, xem số vạch sóng, thử chạy speedtest. Sóng yếu thì cần bộ kích sóng (repeater) đặt trong nhà sát ban công (~150–250k, ngoài ngân sách linh kiện).
+- **Siphon:** đặt bình **thấp hơn** miệng chậu. Bơm màng khi tắt đã chặn dòng, nhưng vẫn nên đặt thấp cho chắc.
+- **Bình có nắp:** để mưa không làm đầy bình, không thành ổ muỗi, và để treo phao.
+- **ESP32 ADC:** cảm biến và chân đo ắc quy phải dùng **ADC1** (GPIO 32–39), vì ADC2 không đọc được khi Wi-Fi bật.
+- **Hiệu chỉnh:** đo giá trị khô và ướt của từng cảm biến; đo số ml/giây của từng bơm bằng cốc đong. Firmware dùng số ml/giây này để ước lượng nước còn lại trong bình.
+- **Chậu sâu (chậu 1):** cắm cảm biến cách gốc khoảng 1/3 bán kính, cắm hết que đo, đặt cách xa que tưới.
+- **Đĩa hứng:** lót sỏi hoặc kê chân cho đáy chậu cao hơn mặt nước, nhất là chậu dành dành.
+- **Thử trước khi đi:** chạy thử trên bàn 2–3 ngày, sau đó **chạy thật ngoài ban công 3 ngày khi anh vẫn ở nhà** rồi mới tin dùng lúc đi Tết.
 
 ### Sơ đồ chân gợi ý
-
 | Chức năng | Chân ESP32 |
 |---|---|
 | Cảm biến ẩm chậu 1–4 | GPIO 32, 33, 34, 35 (ADC1) |
-| Bơm 1–4 (cổng điều khiển MOSFET) | GPIO 25, 26, 27, 13 |
-| HX711 DT / SCK | GPIO 16 / 17 |
-| Phao báo nước | GPIO 18 (INPUT_PULLUP) |
-| SHT31 (I2C) | SDA 21 / SCL 22 |
+| Cấp nguồn cho cảm biến (chỉ bật lúc đo) | GPIO 19 |
+| Đo điện áp ắc quy (qua cầu chia 100k/33k) | GPIO 36 (ADC1) |
+| Bơm 1–4 (cổng MOSFET) | GPIO 25, 26, 27, 13 |
+| Phao bình 1–4 (INPUT_PULLUP) | GPIO 16, 17, 18, 23 |
+
+### Đối chiếu với Decision Engine (câu chuyện cho buổi phỏng vấn)
+| Ngân hàng | Hệ thống tưới |
+|---|---|
+| Hồ sơ vay | Một lần đọc cảm biến của một chậu |
+| Knock-out rules | Bình cạn, cảm biến hỏng, ngoài khung giờ, đang chờ thấm, quá giới hạn ngày |
+| Approve / Refer / Decline + reason code | `WATER` / `WAIT` / `SKIP` + reason code |
+| Audit trail | Log mọi quyết định cùng phiên bản rule |
+| Champion / challenger | So sánh tưới hẹn giờ với engine bằng bộ giả lập |
+
+## 9. Lịch sử thay đổi yêu cầu (dùng cho case study)
+
+| Lần | Yêu cầu từ khách | Phát hiện / quyết định |
+|---|---|---|
+| 1 | Tưới 4 chậu, nguồn là 1 bình 5L | Với chậu nhỏ thì 5L đủ dùng khoảng 1 tuần |
+| 2 | Chậu thật rất lớn (27–64L đất) | Cần 2–3,3 L/ngày → 1 bình 5L chỉ đủ 1,5–2 ngày. Chuyển sang bơm 12V vì chậu cao 60cm |
+| 3 | Nắng 6:00–12:00, có mưa hắt, có đĩa hứng | Giả lập lộ ra rule "dự báo mưa" chặn tưới cả ngày → cây khô ~64% thời gian. Thành change request |
+| 4 | Chỉ cần khi vắng nhà; ban công không có điện | Đưa ra 3 phương án: không dùng điện, chạy pin, kéo dây. Chọn chạy pin vì có yêu cầu cảnh báo |
+| 5 | Chỉ cần 3 ngày, cảnh báo qua Telegram, ngân sách dưới 1 triệu | Bỏ loadcell, thùng lớn và adapter. Bỏ server riêng ở bản MVP |
+| 6 | Dùng 4 bình 5L | Mỗi chậu một bình riêng, mỗi bình một phao. Giả lập: dư sức cho 3 ngày |
