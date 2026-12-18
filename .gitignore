@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+*.env
+secrets.h
+
+# PlatformIO / build
+.pio/
+build/
+
+# OS / editor
+.DS_Store
+.vscode/
