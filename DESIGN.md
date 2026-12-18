@@ -14,7 +14,7 @@
 | Ngân sách linh kiện | **Dưới 1 triệu VNĐ** | Bỏ loadcell, dùng bơm màng 12V giá rẻ (mục 4) |
 | Nắng, mưa, thoát nước | Nắng 6:00–12:00, bị mưa hắt, có lỗ thoát và đĩa hứng | Hộp điện IP65, bình phải có nắp, tưới sáng sớm |
 | Hạn chót | **Trước Tết** (khoảng đầu tháng 2/2027) | Lắp xong và chạy thử ít nhất 1 tuần trước khi đi |
-| **Chưa biết** | **Sóng Wi-Fi ở ban công** | **Bắt buộc phải có** để gửi Telegram. Cần kiểm tra ngay (mục 8) |
+| Wi-Fi ở ban công | **Có, sóng tốt** | Gửi Telegram trực tiếp từ ESP32, không cần bộ kích sóng |
 
 ## 2. Bốn chậu và cấu hình khởi điểm
 
@@ -141,7 +141,7 @@ Kịch bản mặc định của `uv run python -m watering.simulator`: bắt đ
 
 ## 8. Lưu ý lắp đặt và kỹ thuật
 
-- **Kiểm tra Wi-Fi ngay tối nay:** cầm điện thoại ra đúng chỗ định đặt hộp điện, xem số vạch sóng, thử chạy speedtest. Sóng yếu thì cần bộ kích sóng (repeater) đặt trong nhà sát ban công (~150–250k, ngoài ngân sách linh kiện).
+- **Wi-Fi:** sóng ở ban công tốt. Khi lắp, đặt hộp điện sao cho ăng-ten của ESP32 không bị kẹp sát ắc quy hoặc lan can kim loại, vì như vậy sóng sẽ yếu đi. Nhớ ghi lại cường độ sóng (RSSI) vào báo cáo hằng ngày.
 - **Siphon:** đặt bình **thấp hơn** miệng chậu. Bơm màng khi tắt đã chặn dòng, nhưng vẫn nên đặt thấp cho chắc.
 - **Bình có nắp:** để mưa không làm đầy bình, không thành ổ muỗi, và để treo phao.
 - **ESP32 ADC:** cảm biến và chân đo ắc quy phải dùng **ADC1** (GPIO 32–39), vì ADC2 không đọc được khi Wi-Fi bật.
@@ -178,3 +178,4 @@ Kịch bản mặc định của `uv run python -m watering.simulator`: bắt đ
 | 4 | Chỉ cần khi vắng nhà; ban công không có điện | Đưa ra 3 phương án: không dùng điện, chạy pin, kéo dây. Chọn chạy pin vì có yêu cầu cảnh báo |
 | 5 | Chỉ cần 3 ngày, cảnh báo qua Telegram, ngân sách dưới 1 triệu | Bỏ loadcell, thùng lớn và adapter. Bỏ server riêng ở bản MVP |
 | 6 | Dùng 4 bình 5L | Mỗi chậu một bình riêng, mỗi bình một phao. Giả lập: dư sức cho 3 ngày |
+| 7 | Ban công có sóng Wi-Fi tốt | Yêu cầu đã chốt đủ. Không cần bộ kích sóng |

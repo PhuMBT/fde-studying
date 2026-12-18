@@ -21,7 +21,7 @@ Ngày: ____ · Khách hàng: chính anh (và người cùng nhà)
 
 ## 3. Môi trường
 - Ổ điện ở ban công: **không có** (2026-12-18) → phải chạy pin hoặc không dùng điện, xem DESIGN.md mục 0
-- Sóng Wi-Fi ở ban công: **chưa biết, cần kiểm tra** (bắt buộc phải có để gửi Telegram)
+- Sóng Wi-Fi ở ban công: **có, sóng tốt** (2026-12-18)
 - Vị trí đặt thùng nước: cao hơn hay thấp hơn miệng chậu? (rủi ro siphon nếu dùng bơm; còn nếu tưới tự chảy thì thùng phải đặt cao)
 - Chỗ đặt hộp điện có tránh được mưa và nắng trực tiếp không?
 
