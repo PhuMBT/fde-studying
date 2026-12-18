@@ -17,3 +17,6 @@ build/
 # OS / editor
 .DS_Store
 .vscode/
+
+# Dữ liệu giả lập sinh ra
+data/*.csv
